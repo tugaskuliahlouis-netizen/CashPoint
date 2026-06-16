@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>CashPoint Widget — Ringkasan Kasir</title>
+<style>
+  body {
+    margin: 0; font-family: 'DM Sans', sans-serif; background: #1E1E1E; color: #F0F0F0;
+    padding: 16px; box-sizing: border-box;
+  }
+  .row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .logo { width: 32px; height: 32px; border-radius: 6px; }
+  .title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 14px; color: #FFD23F; text-transform: uppercase; }
+  .subtitle { font-size: 10px; color: #A0A0A0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .label { font-size: 9px; color: #A0A0A0; text-transform: uppercase; font-weight: 700; }
+  .value { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; margin-top: 4px; }
+  .value.omset { color: #FFD23F; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <img class="logo" src="../icons/icon-72.png" alt="CashPoint">
+    <div>
+      <div class="title">CashPoint</div>
+      <div class="subtitle">Ringkasan Kasir Hari Ini</div>
+    </div>
+  </div>
+  <div class="grid">
+    <div>
+      <div class="label">Total Omset</div>
+      <div class="value omset" id="widget-omset">Rp 0</div>
+    </div>
+    <div>
+      <div class="label">Transaksi</div>
+      <div class="value" id="widget-trx">0 TRX</div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CashPoint — POS Neubrutalism</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FFD23F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CashPoint">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --yellow: #FFD23F; --yellow-dark: #E6B800;
+  --pink: #FF6B6B; --blue: #74B9FF; --green: #88D498; --orange: #FFA552; --purple: #B8A9FA;
+  --black: #000; --dark: #121212; --dark-surface: #1E1E1E; --dark-card: #282828;
+  --text: #F0F0F0; --text-muted: #A0A0A0;
+  --border: 3px solid #000; --border-thin: 2px solid #000;
+  --shadow: 5px 5px 0 0 #000; --shadow-sm: 3px 3px 0 0 #000; --shadow-lg: 8px 8px 0 0 #000;
+}
+body.light-mode {
+  --dark: #F7F6EE; --dark-surface: #FFFFFF; --dark-card: #F1EFE0;
+  --text: #1C1A17; --text-muted: #5C5850;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+body {
+  font-family: 'DM Sans', sans-serif; background: var(--dark); color: var(--text);
+  min-height: 100vh; overflow-x: hidden; transition: background 0.2s, color 0.2s;
+}
+h1, h2, h3, h4, h5, .syne { font-family: 'Syne', sans-serif; font-weight: 800; text-transform: uppercase; color: var(--text); }
+
+/* Pages Structure */
+.page { display: none; min-height: 100vh; width: 100%; }
+.page.active {
+  display: flex; flex-direction: column; width: 100%; max-width: 430px;
+  margin: 0 auto; height: 100vh; height: 100dvh; background: var(--dark);
+  position: relative; overflow: hidden;
+}
+
+/* Sidebar Navigation */
+.sidebar {
+  width: 250px; background: var(--dark-surface); border-right: var(--border);
+  display: flex; flex-direction: column; height: 100vh; position: sticky; top: 0; flex-shrink: 0;
+}
+.sidebar-logo { padding: 24px; border-bottom: var(--border); }
+.logo-box {
+  background: var(--yellow); color: var(--black); font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 20px; padding: 6px 12px; border: var(--border);
+  box-shadow: var(--shadow-sm); display: inline-block; letter-spacing: 1px;
+}
+.logo-desc { font-size: 10px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 8px; }
+.sidebar-menu { flex: 1; padding: 16px 0; overflow-y: auto; }
+.menu-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 2.2px; color: var(--text-muted); padding: 16px 24px 8px; opacity: 0.6; }
+.menu-item {
+  display: flex; align-items: center; gap: 12px; padding: 12px 24px; cursor: pointer;
+  font-weight: 700; font-size: 13px; color: var(--text-muted); border-left: 6px solid transparent; transition: all 0.1s;
+}
+.menu-item:hover { background: rgba(0, 0, 0, 0.08); color: var(--text); }
+.menu-item.active { background: var(--dark-card); color: var(--yellow); border-left-color: var(--yellow); }
+.menu-item svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2.2; fill: none; }
+
+.sidebar-footer { padding: 20px; border-top: var(--border); background: rgba(0,0,0,0.05); }
+.user-badge { display: flex; align-items: center; gap: 10px; }
+.user-avatar {
+  width: 38px; height: 38px; background: var(--yellow); border: var(--border-thin);
+  display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 14px; color: var(--black); box-shadow: var(--shadow-sm);
+}
+
+/* Main Area Layout */
+.main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh; overflow-y: auto; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; padding: 16px 32px;
+  background: var(--dark-surface); border-bottom: var(--border); position: sticky; top: 0; z-index: 40;
+}
+.top-title { font-size: 24px; font-family: 'Syne', sans-serif; letter-spacing: -0.5px; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.shell-content { padding: 32px; flex: 1; }
+
+/* Neubrutalist Components */
+.card { background: var(--dark-surface); border: var(--border); box-shadow: var(--shadow); padding: 24px; position: relative; margin-bottom: 24px; }
+.card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: var(--border-thin);
+  font-family: 'Syne', sans-serif; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.badge-y { background: var(--yellow); color: var(--black); }
+.badge-p { background: var(--pink); color: #fff; }
+.badge-g { background: var(--green); color: var(--black); }
+.badge-b { background: var(--blue); color: var(--black); }
+.badge-o { background: var(--orange); color: var(--black); }
+.badge-pr { background: var(--purple); color: var(--black); }
+.badge-d { background: var(--dark-card); color: var(--text-muted); border-color: #555; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 20px; border: var(--border); font-family: 'Syne', sans-serif;
+  font-size: 13px; font-weight: 800; text-transform: uppercase; cursor: pointer;
+  box-shadow: var(--shadow); background: transparent; color: var(--text);
+  transition: transform 0.05s, box-shadow 0.05s; user-select: none;
+}
+.btn:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-lg); }
+.btn:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 0 #000; }
+.btn-y { background: var(--yellow); color: var(--black); }
+.btn-g { background: var(--green); color: var(--black); }
+.btn-b { background: var(--blue); color: var(--black); }
+.btn-p { background: var(--pink); color: #fff; }
+.btn-sec { background: var(--dark-card); color: var(--text); border-color: #555; }
+.btn-sm { padding: 8px 14px; font-size: 11px; box-shadow: var(--shadow-sm); }
+.btn-sm:hover { box-shadow: var(--shadow); }
+.btn-sm:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 0 #000; }
+.btn-block { width: 100%; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+
+/* Spacing Helpers */
+.gap-8 { display: flex; gap: 8px; }
+.gap-12 { display: flex; gap: 12px; }
+.gap-16 { display: flex; gap: 16px; }
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.mb-8 { margin-bottom: 8px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-24 { margin-bottom: 24px; }
+
+/* Grid Layouts */
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+
+@media (max-width: 1024px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  .page { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; border-right: none; border-bottom: var(--border); position: relative; }
+  .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+  .topbar { padding: 16px 20px; }
+  .shell-content { padding: 20px; }
+}
+
+/* Input Fields */
+.input-wrap { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.input-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-muted); }
+.input {
+  width: 100%; padding: 12px; background: var(--dark-card); border: var(--border);
+  color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; min-height: 48px;
+  box-shadow: var(--shadow-sm); transition: border-color 0.1s;
+}
+.input:focus { border-color: var(--yellow); }
+select.input option { background: var(--dark-card); }
+.textarea { resize: none; min-height: 72px; }
+
+/* Search Inputs bar */
+.search-bar { position: relative; width: 100%; }
+.search-bar input { padding-left: 40px; }
+.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--text-muted); opacity: 0.7; pointer-events: none; }
+
+/* Tables */
+.table-container { border: var(--border); overflow-x: auto; background: var(--dark-surface); }
+.table { width: 100%; border-collapse: collapse; text-align: left; }
+.table th {
+  background: var(--dark-card); padding: 12px 16px; font-family: 'Syne', sans-serif; font-size: 11px;
+  font-weight: 800; letter-spacing: 1px; color: var(--text-muted); border-bottom: var(--border);
+}
+.table td { padding: 12px 16px; font-size: 14px; border-bottom: 2px solid #282828; vertical-align: middle; }
+.table tr:last-child td { border-bottom: none; }
+.table tr:hover td { background: rgba(255, 210, 63, 0.04); }
+
+/* Dashboard metrics */
+.metric-box { display: flex; flex-direction: column; justify-content: space-between; min-height: 140px; margin-bottom: 0px; }
+.metric-header { display: flex; justify-content: space-between; align-items: center; }
+.metric-icon-wrap {
+  width: 36px; height: 36px; border: var(--border-thin); display: flex;
+  align-items: center; justify-content: center; font-size: 18px; box-shadow: var(--shadow-sm);
+}
+.metric-val { font-size: 26px; font-family: 'Syne', sans-serif; font-weight: 800; color: var(--yellow); line-height: 1.1; margin-top: 6px; }
+.metric-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-top: 4px; }
+.metric-sub { font-size: 12px; font-weight: 700; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+
+/* Bar chart graphic */
+.chart-container { display: flex; align-items: flex-end; justify-content: space-between; height: 130px; padding: 12px 6px 4px; border-bottom: 2px solid #555; }
+.chart-col { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; height: 100%; justify-content: flex-end; }
+.chart-bar { width: 60%; background: var(--yellow); border: var(--border-thin); transition: opacity 0.1s; cursor: pointer; box-shadow: var(--shadow-sm); }
+.chart-bar:hover { opacity: 0.82; }
+.chart-bar.sec { background: var(--dark-card); border-color: #555; }
+.chart-label { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+
+/* Progress elements mapping */
+.progress-outer { height: 8px; background: var(--dark-card); border: var(--border-thin); overflow: hidden; margin-top: 4px; }
+.progress-inner { height: 100%; background: var(--yellow); }
+
+/* AIDA Banners */
+.aida-banner-block { background: var(--yellow) !important; border: var(--border); box-shadow: var(--shadow-lg); color: var(--black) !important; padding: 24px; position: relative; overflow: hidden; }
+.aida-banner-block::after {
+  content: "AIDA"; position: absolute; right: -15px; bottom: -15px; font-family: 'Syne', sans-serif;
+  font-size: 80px; font-weight: 950; color: rgba(0,0,0,0.06); letter-spacing: -3px; pointer-events: none;
+}
+.aida-tag-label { background: var(--black); color: var(--yellow); font-family: 'Syne', sans-serif; font-weight: 800; font-size: 11px; padding: 4px 10px; display: inline-block; letter-spacing: 1px; }
+.aida-heading { font-size: 20px; margin-top: 10px; color: var(--black) !important; }
+.aida-subheading { font-size: 13px; font-weight: 500; font-weight: bold; margin-top: 4px; color: rgba(0,0,0,0.7) !important; }
+
+.aida-stage-badge { background: var(--yellow); color: var(--black); font-family: 'Syne', sans-serif; font-weight: 800; font-size: 11px; padding: 5px 10px; border: var(--border-thin); box-shadow: var(--shadow-sm); letter-spacing: 1px; display: inline-block; margin-bottom: 12px; }
+
+/* Alert layout indicators */
+.alert-box { display: flex; gap: 12px; padding: 14px; border: var(--border-thin); background: rgba(0,0,0,0.1); align-items: start; }
+.alert-box-warning { border-color: var(--orange); background: rgba(255,165,82,0.08); }
+.alert-box-info { border-color: var(--blue); background: rgba(116,185,255,0.08); }
+.alert-ico { font-size: 18px; }
+.alert-body { font-size: 13px; font-weight: 700; color: var(--text); }
+.alert-body-desc { font-size: 11.5px; font-weight: 500; color: var(--text-muted); margin-top: 2px; }
+
+/* Login lock layout */
+.lock-bg {
+  background: var(--dark); height: 100%; flex: 1; display: flex; align-items: center;
+  justify-content: center; padding: 20px; position: relative; overflow-y: auto; width: 100%;
+}
+.lock-bg-star1 { position: absolute; width: 340px; height: 340px; border: var(--border); background: rgba(255,210,63,0.02); top: -100px; right: -80px; transform: rotate(15deg); }
+.lock-bg-star2 { position: absolute; width: 280px; height: 280px; border: var(--border); background: rgba(255,107,107,0.02); bottom: -100px; left: -80px; transform: rotate(-30deg); }
+
+/* SPLASH SCREEN */
+#page-splash {
+  background: var(--dark); align-items: center; justify-content: center; flex-direction: column;
+}
+.splash-logo-box {
+  background: var(--yellow); color: var(--black); font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 32px; padding: 14px 28px; border: var(--border);
+  box-shadow: var(--shadow-lg); letter-spacing: 1px;
+  animation: splashPop 0.6s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes splashPop {
+  0% { transform: scale(0.6) rotate(-6deg); opacity: 0; }
+  60% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.splash-tagline {
+  font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase;
+  letter-spacing: 2px; margin-top: 18px; opacity: 0; animation: splashFadeIn 0.5s ease 0.5s forwards;
+}
+.splash-loader {
+  margin-top: 32px; width: 160px; height: 10px; border: var(--border-thin); background: var(--dark-card);
+  overflow: hidden; opacity: 0; animation: splashFadeIn 0.4s ease 0.7s forwards;
+}
+.splash-loader-bar {
+  height: 100%; width: 0%; background: var(--yellow);
+  animation: splashLoad 1.4s ease 0.8s forwards;
+}
+@keyframes splashFadeIn { to { opacity: 1; } }
+@keyframes splashLoad { to { width: 100%; } }
+
+/* ============================================
+   MOBILE APP SHELL (CashPoint Mobile)
+   Fixed-size application frame on desktop,
+   fullscreen native app on real mobile devices.
+   ============================================ */
+html, body { overflow: hidden; }
+body.has-fixed-frame {
+  display: flex; align-items: center; justify-content: center;
+  height: 100vh; height: 100dvh; background: #050505;
+}
+#page-shell.page.active {
+  border-left: var(--border); border-right: var(--border);
+}
+.app-header {
+  display: flex; align-items: center; justify-content: space-between; padding: 14px 16px;
+  background: var(--dark-surface); border-bottom: var(--border); flex-shrink: 0; z-index: 40;
+}
+.app-header-title { font-size: 18px; font-family: 'Syne', sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: -0.3px; }
+.app-header-sub { font-size: 9px; color: var(--text-muted); font-weight: 700; margin-top: 2px; }
+.app-header-right { display: flex; align-items: center; gap: 10px; }
+.app-content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px; padding-bottom: 90px; }
+
+/* Bottom Navigation Bar */
+.bottom-nav {
+  display: flex; border-top: var(--border); background: var(--dark-surface);
+  position: absolute; bottom: 0; left: 0; right: 0; z-index: 50; padding: 6px 2px;
+}
+.bnav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; padding: 6px 0; color: var(--text-muted); cursor: pointer; background: none; border: none;
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 8px; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.bnav-item svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bnav-item.active { color: var(--yellow); }
+
+/* Icon helper */
+.icn { stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Horizontal swipeable row (fixed layout, scrollable content) */
+.hscroll {
+  display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px; margin: 0 -16px 24px; padding-left: 16px; padding-right: 16px;
+}
+.hscroll::-webkit-scrollbar { height: 0; }
+.hscroll > * { flex: 0 0 auto; scroll-snap-align: start; }
+.hscroll-card-wide { width: 86%; max-width: 320px; }
+.hscroll-card-narrow { width: 64%; max-width: 230px; }
+
+/* Compact metric boxes for mobile reports */
+.metric-box-sm { min-height: 100px; padding: 12px; }
+.metric-box-sm .metric-val { font-size: 19px; margin-top: 4px; }
+.metric-box-sm .metric-lbl { font-size: 9px; margin-top: 2px; }
+.metric-box-sm .metric-sub { font-size: 10px; margin-top: 2px; }
+.metric-box-sm .metric-icon-wrap { width: 28px; height: 28px; font-size: 14px; }
+.metric-box-sm .badge { font-size: 8px; padding: 3px 6px; }
+
+/* Compact chart for mobile */
+.chart-container-sm { height: 90px; padding: 8px 4px 4px; }
+.chart-container-sm .chart-label { font-size: 8px; }
+
+/* Transaction list cards (replaces wide table on mobile) */
+.trx-list { display: flex; flex-direction: column; gap: 10px; }
+.trx-card { border: var(--border-thin); background: var(--dark-card); padding: 10px 12px; }
+.trx-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.trx-card-id { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 12px; }
+.trx-card-total { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 13px; color: var(--yellow); }
+.trx-card-meta { font-size: 10px; color: var(--text-muted); font-weight: 700; display: flex; justify-content: space-between; }
+
+/* DESKTOP / LARGE SCREEN: fixed-size app frame (phone-like, centered) */
+@media (min-width: 481px) {
+  .page.active {
+    width: 430px; height: 860px; max-height: 92vh;
+    border: var(--border); box-shadow: var(--shadow-lg);
+    border-radius: 28px; overflow: hidden;
+  }
+  .app-content { border-radius: 0; }
+}
+
+/* REAL MOBILE: true fullscreen, no frame chrome */
+@media (max-width: 480px) {
+  html, body { overflow: visible; }
+  body.has-fixed-frame { display: block; height: auto; background: var(--dark); }
+  .page.active { max-width: 100%; border: none; border-radius: 0; }
+}
+.auth-tabs { display: flex; border: var(--border); margin-bottom: 24px; }
+.auth-tab {
+  flex: 1; text-align: center; padding: 12px; font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: 12px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; color: var(--text-muted);
+  background: var(--dark-card); transition: all 0.1s;
+}
+.auth-tab:first-child { border-right: var(--border); }
+.auth-tab.active { background: var(--yellow); color: var(--black); }
+.auth-panel { display: none; }
+.auth-panel.active { display: block; }
+
+/* POS Layout Grid split */
+.pos-wrapper { display: flex; flex: 1; height: calc(100vh - 78px); overflow: hidden; }
+.pos-products-area { flex: 1; padding: 24px; overflow-y: auto; border-right: var(--border); }
+.pos-cart-area { width: 320px; background: var(--dark-surface); display: flex; flex-direction: column; flex-shrink: 0; }
+.cart-list { flex: 1; overflow-y: auto; padding: 16px; }
+.cart-header-row { display: flex; justify-content: space-between; align-items: center; padding: 16px; border-bottom: var(--border); background: var(--dark-card); }
+.cart-summary-box { padding: 16px; border-top: var(--border); background: var(--dark-card); }
+
+.item-tile { background: var(--dark-surface); border: var(--border); box-shadow: var(--shadow-sm); cursor: pointer; transition: all 0.1s; overflow: hidden; }
+.item-tile:hover { box-shadow: var(--shadow); transform: translate(-2px, -2px); }
+.item-tile:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 0 #000; }
+.item-img-placeholder { height: 80px; background: var(--dark-card); border-bottom: var(--border-thin); display: flex; align-items: center; justify-content: center; font-size: 30px; position: relative; }
+.item-details-box { padding: 10px; }
+.item-cat { font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; display: block; }
+.item-title-name { font-weight: 700; font-size: 13px; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-price-val { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 14px; color: var(--yellow); }
+
+.cart-item-block { display: flex; gap: 8px; padding: 10px 0; border-bottom: 2px solid #282828; align-items: center; }
+.cart-item-block:last-child { border-bottom: none; }
+.cart-item-avatar { width: 30px; height: 30px; background: var(--dark-card); border: var(--border-thin); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.cart-qty-ctrl { display: flex; align-items: center; border: var(--border-thin); background: var(--dark-card); }
+.cart-qty-btn { width: 22px; height: 22px; border: none; background: transparent; color: var(--text); font-weight: 800; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.cart-qty-btn:hover { background: var(--yellow); color: var(--black); }
+.cart-qty-val { width: 24px; text-align: center; font-size: 12px; font-weight: 700; }
+.cart-item-price { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 12px; color: var(--yellow); width: 60px; text-align: right; }
+.cart-del-btn { background: var(--pink); border: var(--border-thin); width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; }
+.cart-del-btn:hover { background: var(--yellow); color: var(--black); }
+
+@media (max-width: 900px) {
+  .pos-wrapper { flex-direction: column; height: auto; overflow: visible; }
+  .pos-products-area { border-right: none; border-bottom: var(--border); overflow-y: visible; padding: 16px; }
+  .pos-cart-area { width: 100%; height: auto; }
+}
+
+/* Modals overlays styling */
+.modal-layer { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); z-index: 100; display: none; align-items: center; justify-content: center; padding: 24px; }
+.modal-layer.open { display: flex; }
+.modal-window { background: var(--dark-surface); border: var(--border); box-shadow: var(--shadow-lg); width: 100%; max-width: 440px; padding: 24px; position: relative; animation: slideUp 0.15s ease-out; }
+.modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding-bottom: 10px; border-bottom: var(--border); }
+.modal-close-ico { width: 30px; height: 30px; background: var(--dark-card); border: var(--border-thin); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
+.modal-close-ico:hover { background: var(--pink); color: #fff; }
+
+@keyframes slideUp { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* Payment Choices grids */
+.pay-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.pay-choice-btn { border: var(--border); padding: 12px 6px; text-align: center; cursor: pointer; background: var(--dark-card); transition: all 0.1s; }
+.pay-choice-btn:hover, .pay-choice-btn.active { border-color: var(--yellow); background: rgba(255, 210, 63, 0.12); }
+.pay-choice-btn.active { box-shadow: var(--shadow-sm); }
+.pay-choice-icon { font-size: 20px; margin-bottom: 4px; }
+.pay-choice-text { font-family: 'Syne', sans-serif; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+
+/* Switch Toggle controls component matches the on status */
+.switch-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 2px solid #282828; }
+.switch-item:last-child { border-bottom: none; }
+.switch-left { display: flex; flex-direction: column; }
+.switch-info-lbl { font-size: 13.5px; font-weight: 700; color: var(--text); }
+.switch-info-desc { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+.switch-button { width: 44px; height: 24px; background: var(--dark-card); border: var(--border-thin); position: relative; cursor: pointer; }
+.switch-button.on { background: var(--yellow); }
+.switch-button::after { content: ""; position: absolute; width: 16px; height: 16px; background: #000; top: 2px; left: 2px; transition: left 0.15s; }
+.switch-button.on::after { left: 22px; }
+
+/* Sub-Tab lists elements */
+.sub-tabs-bar { display: flex; border-bottom: var(--border); margin-bottom: 20px; }
+.sub-tab-item { padding: 10px 18px; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 12.5px; cursor: pointer; color: var(--text-muted); border-bottom: 4px solid transparent; margin-bottom: -3px; }
+.sub-tab-item:hover { color: var(--text); }
+.sub-tab-item.active { color: var(--yellow); border-bottom-color: var(--yellow); }
+
+.text-success { color: var(--green) !important; }
+.text-danger { color: var(--pink) !important; }
+.text-warning { color: var(--orange) !important; }
+</style>
+</head>
+<body class="has-fixed-frame">
+
+<!-- PAGE: LOGIN -->
+<div id="page-splash" class="page active">
+  <div class="splash-logo-box">CASHPOINT</div>
+  <div class="splash-tagline">Kasir Offline Pintar</div>
+  <div class="splash-loader"><div class="splash-loader-bar"></div></div>
+</div>
+
+<div id="page-login" class="page">
+  <div class="lock-bg">
+    <div class="lock-bg-star1"></div>
+    <div class="lock-bg-star2"></div>
+    <div class="card" style="width: 100%; max-width: 410px; box-shadow: var(--shadow-lg); border-width: 4px; z-index: 10;">
+      <div class="mb-24">
+        <span class="logo-box">CASHPOINT</span>
+        <div class="logo-desc">Kasir Offline Pintar & Corong AIDA</div>
+      </div>
+
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="auth-tab-login" onclick="switchAuthTab('login')">Masuk</div>
+        <div class="auth-tab" id="auth-tab-signup" onclick="switchAuthTab('signup')">Daftar Akun</div>
+      </div>
+
+      <div id="login-error-alert" class="alert-box alert-box-warning mb-16" style="display:none;">
+        <span class="alert-ico">⚠️</span>
+        <div class="alert-body" id="login-error-msg">Username/Password tidak sesuai!</div>
+      </div>
+      <div id="signup-success-alert" class="alert-box alert-box-info mb-16" style="display:none;">
+        <span class="alert-ico">✅</span>
+        <div class="alert-body">Akun berhasil dibuat! Silakan masuk dengan akun baru Anda.</div>
+      </div>
+
+      <!-- LOGIN PANEL -->
+      <div class="auth-panel active" id="auth-panel-login">
+        <div class="input-wrap">
+          <label class="input-label" for="login-user">Username</label>
+          <input class="input" id="login-user" type="text" placeholder="Masukkan username">
+        </div>
+        <div class="input-wrap mb-24">
+          <label class="input-label" for="login-pwd">Password</label>
+          <input class="input" id="login-pwd" type="password" placeholder="Masukkan password">
+        </div>
+        <button class="btn btn-y btn-block mb-16" onclick="attemptLogin()">
+          <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+          Masuk
+        </button>
+        <div style="font-size: 11px; color: var(--text-muted); font-weight: 700; text-align: center;">
+          Belum punya akun? <a href="javascript:void(0)" onclick="switchAuthTab('signup')" style="color: var(--yellow); text-decoration: underline;">Daftar di sini</a>
+        </div>
+      </div>
+
+      <!-- SIGN UP PANEL -->
+      <div class="auth-panel" id="auth-panel-signup">
+        <div class="input-wrap">
+          <label class="input-label" for="signup-name">Nama Lengkap</label>
+          <input class="input" id="signup-name" type="text" placeholder="Nama Anda">
+        </div>
+        <div class="input-wrap">
+          <label class="input-label" for="signup-store">Nama Toko / Usaha</label>
+          <input class="input" id="signup-store" type="text" placeholder="Contoh: Toko Berkah Jaya">
+        </div>
+        <div class="input-wrap">
+          <label class="input-label" for="signup-user">Username</label>
+          <input class="input" id="signup-user" type="text" placeholder="Buat username">
+        </div>
+        <div class="input-wrap mb-24">
+          <label class="input-label" for="signup-pwd">Password</label>
+          <input class="input" id="signup-pwd" type="password" placeholder="Buat password">
+        </div>
+        <button class="btn btn-y btn-block mb-16" onclick="attemptSignup()">
+          <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          Daftar Sekarang
+        </button>
+        <div style="font-size: 11px; color: var(--text-muted); font-weight: 700; text-align: center;">
+          Sudah punya akun? <a href="javascript:void(0)" onclick="switchAuthTab('login')" style="color: var(--yellow); text-decoration: underline;">Masuk di sini</a>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-muted); font-weight: 700; margin-top: 24px;">
+        <span>Offline Engine v1.1.0</span>
+        <span>© 2026 CashPoint</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: APP WORKSPACE ROOT SHELL -->
+<div id="page-shell" class="page">
+  <!-- MOBILE HEADER -->
+  <div class="app-header">
+    <div>
+      <h2 class="app-header-title" id="tab-title-text">Dashboard</h2>
+      <div class="app-header-sub" id="shop-merchant-stamp">Toko Berkah Jaya</div>
+    </div>
+    <div class="app-header-right">
+      <span class="badge badge-g" style="display:none;">● OFFLINE</span>
+      <div class="user-avatar" id="avatar-display" style="width:32px;height:32px;font-size:12px;cursor:pointer;" onclick="switchToTab('settings')">AD</div>
+    </div>
+  </div>
+
+    <!-- SHELL TAB CONTENTS -->
+    <div class="app-content">
+
+
+      <!-- TAB 1: DASHBOARD -->
+      <div id="tab-dashboard" class="tab-view-panel">
+        <div class="grid-4 mb-24">
+          <div class="card metric-box">
+            <div class="metric-header">
+              <span class="badge badge-y">MASUK HARI INI</span>
+              <div class="metric-icon-wrap" style="color:var(--yellow); background:rgba(255,210,63,0.06);">💸</div>
+            </div>
+            <div>
+              <div class="metric-val" id="total_sales_display">Rp 2.417.000</div>
+              <div class="metric-lbl">Total Omset Penjualan</div>
+              <div class="metric-sub text-success">↑ +18% vs kemarin</div>
+            </div>
+          </div>
+          <div class="card metric-box">
+            <div class="metric-header">
+              <span class="badge badge-b">VOLUME TRX</span>
+              <div class="metric-icon-wrap" style="color:var(--blue); background:rgba(116,185,255,0.06);">🛍️</div>
+            </div>
+            <div>
+              <div class="metric-val" id="total_transactions_display">47 TRX</div>
+              <div class="metric-lbl">Transaksi Berhasil</div>
+              <div class="metric-sub text-success">↑ +5 vs kemarin</div>
+            </div>
+          </div>
+          <div class="card metric-box">
+            <div class="metric-header">
+              <span class="badge badge-g">SKU KATALOG</span>
+              <div class="metric-icon-wrap" style="color:var(--green); background:rgba(136,212,152,0.06);">📦</div>
+            </div>
+            <div>
+              <div class="metric-val" id="total_sku_display">38 Items</div>
+              <div class="metric-lbl">Produk Terdaftar</div>
+              <div class="metric-sub text-muted">Aman terkendali</div>
+            </div>
+          </div>
+          <div class="card metric-box">
+            <div class="metric-header">
+              <span class="badge badge-p">STOK ALARM</span>
+              <div class="metric-icon-wrap" style="color:var(--pink); background:rgba(255,107,107,0.06);">⚠️</div>
+            </div>
+            <div>
+              <div class="metric-val text-danger">3 Item</div>
+              <div class="metric-lbl">Stok SKU Kritis (&le; 5)</div>
+              <div class="metric-sub text-danger">Butuh restock segera</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AIDA Banner -->
+        <div class="aida-banner-block mb-24">
+          <span class="aida-tag-label">⚡ REKOMENDASI CORONG AIDA — ATTENTION</span>
+          <h2 class="aida-heading">Dorong Promosi Melimpah: <strong>Es Teh Manis Gula Batu Only</strong></h2>
+          <div class="aida-subheading">Sudah 23 gelas laku keras hari ini! Sisa stok bahan tinggal sedikit. Gandengkan bundling diskon silang untuk pesanan makanan malam!</div>
+          <div class="gap-12 mt-16" style="flex-wrap: wrap;">
+            <button class="btn btn-sm btn-sec" style="background: #000; color: var(--yellow); border-color:#000;" onclick="switchToTab('promo')">Lihat Semua Promo AIDA</button>
+            <button class="btn btn-sm btn-sec" style="color: #000; border-color:#000;" onclick="addSingleProductToCartDirectly('Es Teh Manis', 3000)">Masukkan Kasir POS</button>
+          </div>
+        </div>
+
+        <div class="hscroll">
+          <!-- Graph -->
+          <div class="card hscroll-card-wide">
+            <div class="card-header">
+              <h3>Penjualan 7 Hari Terakhir</h3>
+              <span class="badge badge-d">Grafik Tren</span>
+            </div>
+            <div class="chart-container">
+              <div class="chart-col"><div class="chart-bar" style="height: 55%;"></div><span class="chart-label">Sen</span></div>
+              <div class="chart-col"><div class="chart-bar" style="height: 70%;"></div><span class="chart-label">Sel</span></div>
+              <div class="chart-col"><div class="chart-bar" style="height: 45%;"></div><span class="chart-label">Rab</span></div>
+              <div class="chart-col"><div class="chart-bar" style="height: 88%;"></div><span class="chart-label">Kam</span></div>
+              <div class="chart-col"><div class="chart-bar" style="height: 95%;"></div><span class="chart-label">Jum</span></div>
+              <div class="chart-col"><div class="chart-bar sec" style="height: 60%;"></div><span class="chart-label">Sab</span></div>
+              <div class="chart-col"><div class="chart-bar sec" style="height: 40%;"></div><span class="chart-label">Min</span></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;" class="mt-16">
+              <span style="font-size: 12px; color: var(--text-muted); font-weight:700;">Total Omset: <strong>Rp 14,2jt</strong></span>
+              <span style="font-size: 11px; font-weight: 800;" class="text-success">↑ +12%</span>
+            </div>
+          </div>
+
+          <!-- Top Products Progress lists -->
+          <div class="card hscroll-card-wide">
+            <div class="card-header">
+              <h3>Produk Best Seller Hari Ini</h3>
+              <span class="badge badge-y">Larisan Terbanyak</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;" class="mb-8">
+                  <span>Es Teh Manis</span>
+                  <span class="text-warning">23 Terjual</span>
+                </div>
+                <div class="progress-outer"><div class="progress-inner" style="width: 92%;"></div></div>
+              </div>
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;" class="mb-8">
+                  <span>Nasi Goreng Spesial</span>
+                  <span class="text-warning">18 Terjual</span>
+                </div>
+                <div class="progress-outer"><div class="progress-inner" style="width: 72%;"></div></div>
+              </div>
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;" class="mb-8">
+                  <span>Mie Goreng Jumbo</span>
+                  <span class="text-warning">15 Terjual</span>
+                </div>
+                <div class="progress-outer"><div class="progress-inner" style="width: 60%;"></div></div>
+              </div>
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;" class="mb-8">
+                  <span>Kopi Susu Gula Aren</span>
+                  <span class="text-warning">12 Terjual</span>
+                </div>
+                <div class="progress-outer"><div class="progress-inner" style="width: 48%;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="input-label mb-8">Pintasan Manajemen & POS</div>
+          <div class="gap-12" style="flex-wrap: wrap;">
+            <button class="btn btn-y btn-sm" onclick="switchToTab('transaction')">📝 Buka Kasir POS</button>
+            <button class="btn btn-sec btn-sm" onclick="openAddProductModalDirect()">📦 Tambah SKU Baru</button>
+            <button class="btn btn-sec btn-sm" onclick="switchToTab('promo')">🏷️ Kelola Promo AIDA</button>
+            <button class="btn btn-sec btn-sm" onclick="switchToTab('reports')">📈 Analisis Laporan Cuan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: KASIR TRANSAKSI -->
+      <div id="tab-transaction" class="tab-view-panel" style="display: none;">
+        <div class="pos-wrapper">
+          <!-- Left side catalog grid -->
+          <div class="pos-products-area">
+            <div class="grid-2 mb-16" style="grid-template-columns: 1fr auto; align-items: center;">
+              <div class="search-bar">
+                <span class="search-icon">🔍</span>
+                <input class="input" type="text" id="pos-search-box" onkeyup="renderCatalogGrid()" placeholder="Cari menu minuman/makanan luring...">
+              </div>
+              <select class="input" id="pos-category-filter" onchange="renderCatalogGrid()" style="width: 150px;">
+                <option value="all">Semua Kategori</option>
+                <option value="Minuman">Minuman</option>
+                <option value="Makanan">Makanan</option>
+                <option value="Snack">Snack</option>
+              </select>
+            </div>
+
+            <div class="mb-16">
+              <span class="badge badge-d">PIlih Produk di bawah</span>
+            </div>
+
+            <div class="grid-3" id="catalog-products-container">
+              <!-- Dynamically rendered by JavaScript -->
+            </div>
+          </div>
+
+          <!-- Right side Shopping Cart sidebar -->
+          <div class="pos-cart-area">
+            <div class="cart-header-row">
+              <span class="syne" style="font-size: 14px; font-weight: 800;">Keranjang Belanja</span>
+              <span class="badge badge-y" id="cart-items-count-badge">0 item</span>
+            </div>
+
+            <!-- Scrollable cart list -->
+            <div class="cart-list" id="cart-items-list-wrapper">
+              <!-- Dynamically populated -->
+              <div id="cart-empty-state" style="text-align:center; padding: 48px 16px; color: var(--text-muted);">
+                <span style="font-size:36px; display:block; margin-bottom:12px; opacity:0.35;">🛒</span>
+                <p style="font-size:13px; font-weight:700; color: var(--text);">Keranjang Kosong</p>
+                <p style="font-size:11.5px; margin-top:2px;">Ketuk item katalog di kiri untuk mengisi pesanan kasir.</p>
+              </div>
+            </div>
+
+            <!-- Totals calculations block -->
+            <div class="cart-summary-box">
+              <div style="display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700;" class="mb-8">
+                <span style="color: var(--text-muted);">Subtotal</span>
+                <span id="cart-calc-subtotal">Rp 0</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center;" class="mb-16">
+                <span style="font-size: 12px; font-weight: 700; color: var(--text-muted);">Diskon (%)</span>
+                <div class="gap-8" style="align-items: center;">
+                  <input class="input" type="number" id="cart-discount-percent-input" oninput="recomputeCartTotals()" value="0" min="0" max="100" style="width: 54px; min-height:34px; padding:4px; text-align:center; border-width: 2px;">
+                  <span style="font-family:'Syne'; font-weight: 800; color: var(--pink); font-size:12.5px;" id="cart-calc-discount-val">-Rp 0</span>
+                </div>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; border-top: var(--border); padding-top: 12px;" class="mb-16">
+                <span class="syne" style="font-size: 13px;">TOTAL AKHIR</span>
+                <span class="syne" style="font-size: 20px; color: var(--yellow);" id="cart-calc-total">Rp 0</span>
+              </div>
+              <button class="btn btn-y btn-block btn-lg" id="checkout-pos-main-btn" onclick="openCheckoutProcessModal()" disabled>
+                💵 BAYAR SEKARANG
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: DATA SKU PRODUK -->
+      <div id="tab-products" class="tab-view-panel" style="display: none;">
+        <div class="alert-box alert-box-warning mb-24">
+          <span class="alert-ico">⚠️</span>
+          <div class="alert-body">
+            Sisa Stok Menipis Kritis!
+            <div class="alert-body-desc">3 Produk terindikasi memiliki sisa stok &le; 5 unit. Mohon restock demi kelancaran POS luring.</div>
+          </div>
+        </div>
+
+        <div class="gap-12 mb-20" style="flex-wrap: wrap;">
+          <div class="search-bar" style="flex: 1; min-width: 200px;">
+            <span class="search-icon">🔍</span>
+            <input class="input" type="text" id="sku-search-input" onkeyup="renderConfigProductsTable()" placeholder="Cari nama barang SKU atau ketik kode barcode...">
+          </div>
+          <select class="input" id="sku-category-select-filter" onchange="renderConfigProductsTable()" style="width: 160px;">
+            <option value="all">Semua Kategori</option>
+            <option value="Minuman">Minuman</option>
+            <option value="Makanan">Makanan</option>
+            <option value="Snack">Snack</option>
+          </select>
+          <button class="btn btn-y" onclick="openAddProductModalDirect()">+ Tambah SKU Baru</button>
+        </div>
+
+        <div class="table-container">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Detail SKU Produk</th>
+                <th>Kategori</th>
+                <th>Harga Jual</th>
+                <th>Sisa Stok</th>
+                <th>Terjual Hari Ini</th>
+                <th>Status Stok</th>
+                <th>Kelola SKU</th>
+              </tr>
+            </thead>
+            <tbody id="sku-table-body-target">
+              <!-- Rendered by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 4: PROMO MARKETING AIDA -->
+      <div id="tab-promo" class="tab-view-panel" style="display: none;">
+        <div class="sub-tabs-bar">
+          <div class="sub-tab-item active" id="p-sub-tab-camp" onclick="handlePromoSubTabs('camp')">🛍️ MODEL CORONG KAMPANYE</div>
+          <div class="sub-tab-item" id="p-sub-tab-calc" onclick="handlePromoSubTabs('calc')">📊 SIMULATOR TITIK IMPAS (ROI)</div>
+        </div>
+
+        <!-- SUB VIEW: CAMP -->
+        <div id="promo-view-camp">
+          <div style="display: flex; justify-content: space-between; align-items: center;" class="mb-24">
+            <h3>Konsep Pendekatan AIDA Terdaftar</h3>
+            <button class="btn btn-b btn-sm" onclick="alert('Bundling Promo otomatis bisa Anda buat di form!')">Buat Promo Baru</button>
+          </div>
+
+          <div class="grid-2 mb-24">
+            <!-- Attention card banner -->
+            <div class="aida-banner-block" style="background: var(--pink) !important; color:#fff !important; border-color: #000;">
+              <span class="aida-tag-label" style="background:#fff; color:var(--pink);">MODEL A — ATTENTION</span>
+              <h3 class="mt-8" style="color:#fff !important; font-size: 18px;">Buy 1 Get 1 Es Teh Manis!</h3>
+              <p style="font-size: 13px; opacity:0.9; margin-top: 6px;" class="mb-16">Berlaku khusus jam sore sepulang kantor 15:00 - 17:00. Menggoda atensi kustomer haus!</p>
+              <button class="btn btn-sm btn-sec" style="background:#fff; color:var(--pink); border-color:#fff;" onclick="addSingleProductToCartDirectly('Es Teh Manis', 3000)">Aktifkan Di POS</button>
+            </div>
+
+            <!-- Interest card mockup -->
+            <div class="card" style="border-color: var(--blue);">
+              <span class="badge badge-b mb-8">MODEL I — INTEREST</span>
+              <h4>Brosur Visual Gurih Renyah</h4>
+              <p style="font-size: 13px; color: var(--text-muted); margin-top: 6px;" class="mb-16">Pajang brosur lezat visual di meja utama. Nasi Spesial disiram sambal goang membangkitkan liur rasa.</p>
+              <span class="badge badge-d">Meningkatkan interest kustomer</span>
+            </div>
+          </div>
+
+          <div class="mb-24">
+            <span class="aida-stage-badge">MODEL D — DESIRE (HASRAT BUNDLING HEMAT)</span>
+            <div class="grid-2 mt-8">
+              <div class="card" style="border-color: var(--yellow);">
+                <div style="display: flex; justify-content: space-between; align-items: start;" class="mb-16">
+                  <div>
+                    <span class="badge badge-y">PAKET BUNDLE POS</span>
+                    <h4 class="mt-8">Kenyang Siang Hemat</h4>
+                  </div>
+                  <div style="text-align: right;">
+                    <div style="font-size: 11px; text-decoration: line-through; color: var(--text-muted);">Rp 21.000</div>
+                    <div style="color: var(--yellow); font-family: 'Syne'; font-size: 20px;" class="syne">Rp 17.000</div>
+                  </div>
+                </div>
+                <div style="font-size:12.5px; color: var(--text-muted);" class="mb-16">Mendapatkan: 1x Nasi Goreng Spesial + 1x Es Teh Manis</div>
+                <button class="btn btn-sec btn-block btn-sm" onclick="addPromoBundleToCartDirectly('Kenyang Siang Hemat', 17000, [{'name':'Nasi Goreng Spesial','price':18000},{'name':'Es Teh Manis','price':3000}])">Masukkan Kasir POS →</button>
+              </div>
+
+              <div class="card" style="border-color: var(--purple);">
+                <div style="display: flex; justify-content: space-between; align-items: start;" class="mb-16">
+                  <div>
+                    <span class="badge badge-pr">PAKET BUNDLE SORE</span>
+                    <h4 class="mt-8">Ngopi Manis Sore</h4>
+                  </div>
+                  <div style="text-align: right;">
+                    <div style="font-size: 11px; text-decoration: line-through; color: var(--text-muted);">Rp 26.000</div>
+                    <div style="color: var(--yellow); font-family: 'Syne'; font-size: 20px;" class="syne">Rp 22.000</div>
+                  </div>
+                </div>
+                <div style="font-size:12.5px; color: var(--text-muted);" class="mb-16">Mendapatkan: 1x Kopi Gula Aren + 1x Ayam Bakar</div>
+                <button class="btn btn-sec btn-block btn-sm" onclick="addPromoBundleToCartDirectly('Ngopi Manis Sore', 22000, [{'name':'Kopi Susu Gula Aren','price':8000},{'name':'Ayam Bakar','price':22000}])">Masukkan Kasir POS →</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <span class="aida-stage-badge" style="background: var(--green);">MODEL A — ACTION (SEGERAKAN)</span>
+            <div class="card" style="border-color: var(--green); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+              <div>
+                <h4 style="font-size: 15px;" class="mb-8">Masa Flash Promo Berakhir Luring:</h4>
+                <div class="gap-8" style="align-items: center;">
+                  <div style="text-align: center;">
+                    <div style="font-family:'Syne'; font-size:24px; color: var(--yellow); background: var(--dark-card); border: var(--border-thin); padding: 4px 10px;" id="promo-hours">02</div>
+                    <div style="font-size: 9px; font-weight:700; color:var(--text-muted); margin-top:2px;">JAM</div>
+                  </div>
+                  <div style="font-family:'Syne'; font-size:24px; color: var(--text-muted);">:</div>
+                  <div style="text-align: center;">
+                    <div style="font-family:'Syne'; font-size:24px; color: var(--yellow); background: var(--dark-card); border: var(--border-thin); padding: 4px 10px;" id="promo-minutes">34</div>
+                    <div style="font-size: 9px; font-weight:700; color:var(--text-muted); margin-top:2px;">MENIT</div>
+                  </div>
+                  <div style="font-family:'Syne'; font-size:24px; color: var(--text-muted);">:</div>
+                  <div style="text-align: center;">
+                    <div style="font-family:'Syne'; font-size:24px; color: var(--yellow); background: var(--dark-card); border: var(--border-thin); padding: 4px 10px;" id="promo-seconds">17</div>
+                    <div style="font-size: 9px; font-weight:700; color:var(--text-muted); margin-top:2px;">DETIK</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="gap-12">
+                <button class="btn btn-y" onclick="switchToTab('transaction')">Buka POS Kasir Instan</button>
+                <button class="btn btn-sec btn-sm" onclick="alert('Mockup Bagikan promo ke WhatsApp selesai')">Bagikan WA</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB VIEW: CALC -->
+        <div id="promo-view-calc" style="display: none;">
+          <div class="card">
+            <h3 class="mb-16">Simulator Titik Impas Laba Dagang</h3>
+            <p style="font-size: 13.5px; color:var(--text-muted);" class="mb-24">Uji efaktivitas margin profit promo AIDA Anda sebelum disiarkan luring.</p>
+            
+            <div class="grid-2 mb-16">
+              <div class="input-wrap">
+                <label class="input-label">Pilih Item Sasaran</label>
+                <select class="input" id="calc-product-select" onchange="runRoiCalculation()">
+                  <option value="3000">Es Teh Manis (Modal: Rp 1.000, Jual: Rp 3.000)</option>
+                  <option value="18000" selected>Nasi Goreng Spesial (Modal: Rp 8.000, Jual: Rp 18.000)</option>
+                  <option value="8000">Kopi Gula Aren (Modal: Rp 3.000, Jual: Rp 8.000)</option>
+                </select>
+              </div>
+              <div class="input-wrap">
+                <label class="input-label">Diskon Yang Ditawarkan (%)</label>
+                <input class="input" type="number" id="calc-discount-pct" value="15" oninput="runRoiCalculation()">
+              </div>
+            </div>
+
+            <div class="grid-2 mb-24">
+              <div class="input-wrap">
+                <label class="input-label">Sewa / Biaya Marketing Luring (Rp)</label>
+                <input class="input" type="number" id="calc-marketing-cost" value="150000" oninput="runRoiCalculation()">
+              </div>
+              <div class="input-wrap">
+                <label class="input-label">Target Volume Penjualan (Pcs)</label>
+                <input class="input" type="number" id="calc-sales-target" value="50" oninput="runRoiCalculation()">
+              </div>
+            </div>
+
+            <!-- ROI Output -->
+            <div style="background: var(--dark-card); border: var(--border); padding: 20px;">
+              <div class="input-label mb-16">Hasil Projeksi Roi Kasir</div>
+              <div class="grid-4" style="gap: 12px;">
+                <div>
+                  <div style="font-size:11px; color: var(--text-muted); font-weight:700;">HARGA DISKON</div>
+                  <div style="font-family:'Syne'; font-size:18px; font-weight:800; color: var(--yellow);" id="roi-disc-price">Rp 15.300</div>
+                </div>
+                <div>
+                  <div style="font-size:11px; color: var(--text-muted); font-weight:700;">PROFIT / PCS</div>
+                  <div style="font-family:'Syne'; font-size:18px; font-weight:800; color: var(--green);" id="roi-unit-profit">Rp 7.300</div>
+                </div>
+                <div>
+                  <div style="font-size:11px; color: var(--text-muted); font-weight:700;">TITIK IMPAS/BEP</div>
+                  <div style="font-family:'Syne'; font-size:18px; font-weight:800; color: var(--orange);" id="roi-bep-volume">21 Pcs</div>
+                </div>
+                <div>
+                  <div style="font-size:11px; color: var(--text-muted); font-weight:700;">BERSIH TARGET</div>
+                  <div style="font-family:'Syne'; font-size:18px; font-weight:800; color: var(--yellow);" id="roi-net-return">Rp 215.000</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: LAPORAN ANALISIS -->
+      <div id="tab-reports" class="tab-view-panel" style="display: none;">
+        <div class="sub-tabs-bar">
+          <div class="sub-tab-item active" onclick="setActiveReportTab(this)">Hari Ini</div>
+          <div class="sub-tab-item" onclick="setActiveReportTab(this)">7 Hari</div>
+          <div class="sub-tab-item" onclick="setActiveReportTab(this)">30 Hari</div>
+        </div>
+
+        <div class="hscroll">
+          <div class="card metric-box metric-box-sm hscroll-card-narrow">
+            <div class="metric-header">
+              <span class="badge badge-g">TOTAL CUAN</span>
+              <div class="metric-icon-wrap" style="color:var(--green); background:rgba(136,212,152,0.06);">💰</div>
+            </div>
+            <div>
+              <div class="metric-val" id="report-total-revenue">Rp 2.417.000</div>
+              <div class="metric-lbl">Total Pendapatan</div>
+              <div class="metric-sub text-success">↑ +18%</div>
+            </div>
+          </div>
+          <div class="card metric-box metric-box-sm hscroll-card-narrow">
+            <div class="metric-header">
+              <span class="badge badge-b">VOLUME</span>
+              <div class="metric-icon-wrap" style="color:var(--blue); background:rgba(116,185,255,0.06);">📈</div>
+            </div>
+            <div>
+              <div class="metric-val" id="report-total-trx-count">47 TRX</div>
+              <div class="metric-lbl">Nota Transaksi</div>
+              <div class="metric-sub text-success">↑ +5 Nota</div>
+            </div>
+          </div>
+          <div class="card metric-box metric-box-sm hscroll-card-narrow">
+            <div class="metric-header">
+              <span class="badge badge-y">RATA-RATA</span>
+              <div class="metric-icon-wrap" style="color:var(--yellow); background:rgba(255,210,63,0.06);">⚖️</div>
+            </div>
+            <div>
+              <div class="metric-val" id="report-average-ticket">Rp 51.425</div>
+              <div class="metric-lbl">Rata-rata / Nota</div>
+              <div class="metric-sub text-success">↑ +8%</div>
+            </div>
+          </div>
+          <div class="card metric-box metric-box-sm hscroll-card-narrow">
+            <div class="metric-header">
+              <span class="badge badge-o">JAGOAN</span>
+              <div class="metric-icon-wrap" style="color:var(--orange); background:rgba(255,165,82,0.06);">🏆</div>
+            </div>
+            <div>
+              <div class="metric-val" style="font-size: 14px; color:var(--orange);" id="report-best-product">Es Teh Manis</div>
+              <div class="metric-lbl">Item Paling Laku</div>
+              <div class="metric-sub text-muted">23 Gelas</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hscroll">
+          <!-- Sales per Hour graphic -->
+          <div class="card hscroll-card-wide">
+            <div class="card-header">
+              <h3 style="font-size:13px;">Penjualan Per Jam</h3>
+              <span class="badge badge-d" style="font-size:8px;padding:3px 6px;">Real-time</span>
+            </div>
+            <div class="chart-container chart-container-sm">
+              <div class="chart-col"><div class="chart-bar secondary" style="height: 15%;"></div><span class="chart-label">07</span></div>
+              <div class="chart-col"><div class="chart-bar" style="height: 35%;"></div><span class="chart-label">09</span></div>
+              <div class="chart-col"><div class="chart-bar" style="height: 60%;"></div><span class="chart-label">11</span></div>
+              <div class="chart-col"><div class="chart-bar" style="height: 90%;"></div><span class="chart-label">13</span></div>
+              <div class="chart-col"><div class="chart-bar" style="height: 100%;"></div><span class="chart-label">15</span></div>
+              <div class="chart-col"><div class="chart-bar" style="height: 75%;"></div><span class="chart-label">17</span></div>
+              <div class="chart-col"><div class="chart-bar" style="height: 85%;"></div><span class="chart-label">19</span></div>
+              <div class="chart-col"><div class="chart-bar secondary" style="height: 45%;"></div><span class="chart-label">21</span></div>
+            </div>
+          </div>
+
+          <!-- Category Distri & Payment info -->
+          <div class="card hscroll-card-wide">
+            <div class="card-header">
+              <h3 style="font-size:13px;">Segmentasi Penjualan</h3>
+              <span class="badge badge-y" style="font-size:8px;padding:3px 6px;">Kategori</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;" class="mb-16">
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size:12px; font-weight:700;" class="mb-8">
+                  <span class="badge badge-b">MINUMAN</span>
+                  <span>48%</span>
+                </div>
+                <div class="progress-outer"><div class="progress-inner" style="width: 48%; background: var(--blue);"></div></div>
+              </div>
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size:12px; font-weight:700;" class="mb-8">
+                  <span class="badge badge-o">MAKANAN</span>
+                  <span>38%</span>
+                </div>
+                <div class="progress-outer"><div class="progress-inner" style="width: 38%; background: var(--orange);"></div></div>
+              </div>
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size:12px; font-weight:700;" class="mb-8">
+                  <span class="badge badge-pr">SNACK</span>
+                  <span>14%</span>
+                </div>
+                <div class="progress-outer"><div class="progress-inner" style="width: 14%; background: var(--purple);"></div></div>
+              </div>
+            </div>
+
+            <div style="border-top: 2px solid #333; padding-top:12px; display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+              <div style="text-align: center; background:var(--dark-card); border:var(--border-thin); padding: 8px;">
+                <h4 style="color: var(--green); font-size: 16px;">94%</h4>
+                <div style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-top:2px;">Tunai</div>
+              </div>
+              <div style="text-align: center; background:var(--dark-card); border:var(--border-thin); padding: 8px;">
+                <h4 style="color: var(--blue); font-size: 16px;">6%</h4>
+                <div style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-top:2px;">QRIS/Transfer</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Historical list search -->
+        <div class="card">
+          <div class="card-header" style="flex-direction:column; align-items:stretch; gap:10px;">
+            <h3 style="font-size:13px;">Riwayat Transaksi</h3>
+            <div class="search-bar" style="width: 100%;">
+              <span class="search-icon">🔍</span>
+              <input class="input" type="text" id="report-search-notes" onkeyup="renderReportsTransactionsTable()" placeholder="Cari nota luring..." style="min-height: 38px; font-size:13px; padding-top:8px; padding-bottom:8px;">
+            </div>
+          </div>
+          <div class="trx-list" id="report-transactions-table-body">
+            <!-- Javascript populated -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: PENGATURAN -->
+      <div id="tab-settings" class="tab-view-panel" style="display: none;">
+        <div style="max-width: 680px;">
+          <!-- Account profile -->
+          <div class="card">
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div class="user-avatar" style="width:48px;height:48px;font-size:16px;flex-shrink:0;" id="avatar-display-settings">AD</div>
+              <div style="flex:1;">
+                <div style="font-size:15px; font-weight:700;" id="user-display-name">Admin Utama</div>
+                <div style="font-size:10px; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:0.5px;" id="user-display-role">Owner</div>
+              </div>
+            </div>
+            <button class="btn btn-p btn-block btn-sm mt-16" onclick="logoutSystem()">
+              <svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.5;"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+              KELUAR / LOGOUT
+            </button>
+          </div>
+          <!-- Store profile -->
+          <div class="card">
+            <h3 class="mb-8">Info Profile Merchant UMKM</h3>
+            <p style="font-size: 13px; color: var(--text-muted);" class="mb-16">Biodata toko luring yang dicantumkan di print struk kertas belanjaan kustomer.</p>
+            <div class="grid-2">
+              <div class="input-wrap">
+                <label class="input-label">Nama Outlet Toko</label>
+                <input class="input" id="setting-shop-name" type="text" value="Toko Berkah Jaya">
+              </div>
+              <div class="input-wrap">
+                <label class="input-label">Nomor WhatsApp Kontak</label>
+                <input class="input" id="setting-shop-phone" type="text" value="0812-3456-7890">
+              </div>
+            </div>
+            <div class="input-wrap">
+              <label class="input-label">Alamat Lengkap Merchant</label>
+              <input class="input" id="setting-shop-address" type="text" value="Jl. Pasar Baru No.12, Solo">
+            </div>
+            <div class="grid-2">
+              <div class="input-wrap">
+                <label class="input-label">Pajak Pertambahan (%)</label>
+                <input class="input" id="setting-shop-tax" type="number" value="11">
+              </div>
+              <div class="input-wrap">
+                <label class="input-label">Mata Uang Default</label>
+                <select class="input" id="setting-shop-currency">
+                  <option value="IDR" selected>IDR — Rupiah (Rp)</option>
+                  <option value="USD">USD — Dollar ($)</option>
+                </select>
+              </div>
+            </div>
+            <div class="mt-8">
+              <button class="btn btn-y" onclick="saveMerchantSettings()">Simpan Konfigurasi Profile</button>
+            </div>
+          </div>
+
+          <!-- Preferences toggles -->
+          <div class="card">
+            <h3 class="mb-4">Preferensi Tampilan POS & Audio</h3>
+            <p style="font-size: 13px; color: var(--text-muted);" class="mb-16">Konfigurasi hardware dan antarmuka visual luring handphone.</p>
+            
+            <div class="switch-item">
+              <div class="switch-left">
+                <span class="switch-info-lbl">Dark Mode Tampilan Gelap</span>
+                <span class="switch-info-desc">Ubah gradasi warna contrast demi kenyamanan mata</span>
+              </div>
+              <div class="switch-button on" id="toggle-dark-mode" onclick="toggleSwitchPref('toggle-dark-mode')"></div>
+            </div>
+            
+            <div class="switch-item">
+              <div class="switch-left">
+                <span class="switch-info-lbl">Suara Beep Kasir</span>
+                <span class="switch-info-desc">Bunyi konfirmasi saat klik tambah produk ke struk</span>
+              </div>
+              <div class="switch-button on" id="toggle-beep-sound" onclick="toggleSwitchPref('toggle-beep-sound')"></div>
+            </div>
+
+            <div class="switch-item">
+              <div class="switch-left">
+                <span class="switch-info-lbl">Luring Alert Alarm Stok</span>
+                <span class="switch-info-desc">Tampilkan notifikasi kritis otomatis saat stock &le; 5</span>
+              </div>
+              <div class="switch-button on" id="toggle-stock-alert" onclick="toggleSwitchPref('toggle-stock-alert')"></div>
+            </div>
+          </div>
+
+          <!-- Simulated backup -->
+          <div class="card">
+            <h3 class="mb-4">Cadangkan Data Luring Kasir</h3>
+            <p style="font-size: 13px; color: var(--text-muted);" class="mb-16">Amankan database luring IndexedDB / LocalStorage demi mencegah kehilangan data gadget.</p>
+            <div class="gap-12" style="flex-wrap: wrap;">
+              <button class="btn btn-g btn-sm" onclick="alert('Backup data tersimpan ke Cache device dengan aman!')">Backup Database luring</button>
+              <button class="btn btn-b btn-sm" onclick="alert('Pilih file backup luring Anda')">Import Cadangan</button>
+              <button class="btn btn-p btn-sm" onclick="triggerResetDatabase()">Reset Total Data</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="bottom-nav">
+      <button class="bnav-item active" id="nav-dashboard" onclick="switchToTab('dashboard')">
+        <svg class="icn" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        Home
+      </button>
+      <button class="bnav-item" id="nav-transaction" onclick="switchToTab('transaction')">
+        <svg class="icn" viewBox="0 0 24 24"><path d="M3 4h2l2.4 12.1A2 2 0 0 0 9.4 18h7.6a2 2 0 0 0 2-1.6L20.5 8H6"/><circle class="icn" cx="9" cy="21" r="1.4"/><circle class="icn" cx="17" cy="21" r="1.4"/></svg>
+        Kasir
+      </button>
+      <button class="bnav-item" id="nav-products" onclick="switchToTab('products')">
+        <svg class="icn" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path class="icn" d="M3 8 12 13l9-5M12 13v8"/></svg>
+        Produk
+      </button>
+      <button class="bnav-item" id="nav-reports" onclick="switchToTab('reports')">
+        <svg class="icn" viewBox="0 0 24 24"><path d="M4 19h16M7 19V9m5 10V5m5 14v-7"/></svg>
+        Laporan
+      </button>
+      <button class="bnav-item" id="nav-settings" onclick="switchToTab('settings')">
+        <svg class="icn" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        Lainnya
+      </button>
+    </div>
+  </div>
+
+<!-- ================= MODALS OVERLAYS ================= -->
+
+<!-- MODAL 1: ADD PRODUCT -->
+<div class="modal-layer" id="modal-product-add">
+  <div class="modal-window">
+    <div class="modal-top">
+      <span class="syne" style="font-size: 16px; font-weight:800;">Daftarkan SKU Baru Luring</span>
+      <button class="modal-close-ico" onclick="closeModalLayer('modal-product-add')">✕</button>
+    </div>
+    
+    <div class="grid-2">
+      <div class="input-wrap">
+        <label class="input-label">Nama Lengkap Barang</label>
+        <input class="input" type="text" id="add-prod-name" placeholder="Contoh: Es Kul Kul">
+      </div>
+      <div class="input-wrap">
+        <label class="input-label">Kategori</label>
+        <select class="input" id="add-prod-category">
+          <option value="Minuman">Minuman</option>
+          <option value="Makanan">Makanan</option>
+          <option value="Snack">Snack</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="input-wrap">
+        <label class="input-label">Harga Jual (Rp)</label>
+        <input class="input" type="number" id="add-prod-price" placeholder="Rupiah">
+      </div>
+      <div class="input-wrap">
+        <label class="input-label">Banyak Stok Luring</label>
+        <input class="input" type="number" id="add-prod-stock" placeholder="Pcs">
+      </div>
+    </div>
+
+    <div class="input-wrap mb-24">
+      <label class="input-label">Slogan Keunikan (Pemasaran AIDA)</label>
+      <input class="input" type="text" id="add-prod-desc" placeholder="Tarik atensi kustomer haus...">
+    </div>
+
+    <div class="gap-12">
+      <button class="btn btn-y" style="flex: 1;" onclick="submitNewProductForm()">Simpan SKU Baru</button>
+      <button class="btn btn-sec" onclick="closeModalLayer('modal-product-add')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: CONFIRM CHECKOUT -->
+<div class="modal-layer" id="modal-checkout-confirm">
+  <div class="modal-window">
+    <div class="modal-top">
+      <span class="syne" style="font-size: 16px; font-weight:800;">Lembar Pembayaran Checkout</span>
+      <button class="modal-close-ico" onclick="closeModalLayer('modal-checkout-confirm')">✕</button>
+    </div>
+
+    <div style="background: var(--dark-card); border: var(--border); padding: 16px; display:flex; justify-content:space-between; align-items:center;" class="mb-16">
+      <span style="font-size:12.5px; font-weight:700; color:var(--text-muted);">BELANJA NETTO</span>
+      <span style="font-family:'Syne'; font-size:24px; font-weight:800; color:var(--yellow);" id="checkout-total-billing">Rp 0</span>
+    </div>
+
+    <label class="input-label mb-8">Pilih Metode Alat Pembayaran</label>
+    <div class="pay-choices">
+      <div class="pay-choice-btn active" id="pay-opt-cash" onclick="switchCheckoutPayMethod('cash')">
+        <div class="pay-choice-icon">💵</div>
+        <span class="pay-choice-text">Tunai</span>
+      </div>
+      <div class="pay-choice-btn" id="pay-opt-qris" onclick="switchCheckoutPayMethod('qris')">
+        <div class="pay-choice-icon">📱</div>
+        <span class="pay-choice-text">QRIS</span>
+      </div>
+      <div class="pay-choice-btn" id="pay-opt-transfer" onclick="switchCheckoutPayMethod('transfer')">
+        <div class="pay-choice-icon">🏦</div>
+        <span class="pay-choice-text">Transfer</span>
+      </div>
+    </div>
+
+    <div class="input-wrap" id="cash-payment-input-container">
+      <label class="input-label" for="cash-tendered-input">Nominal Rupiah Diterima Cash (Rp)</label>
+      <input class="input" type="number" id="cash-tendered-input" placeholder="0" oninput="calculateCheckoutCashChange()">
+    </div>
+
+    <div id="cash-change-result-box" style="display:none; padding:12px; border:2px solid var(--green); background: rgba(136,212,152,0.06);" class="mb-20">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:13px; font-weight:700;">Kembalian Uang</span>
+        <span style="font-family:'Syne'; font-size:18px; font-weight:800; color:var(--green);" id="cash-change-display-val">Rp 0</span>
+      </div>
+    </div>
+
+    <button class="btn btn-g btn-block btn-lg" id="checkout-finalize-btn" onclick="finalizeCheckoutTransaction()">
+      ✓ Selesaikan Pesanan Kasir
+    </button>
+  </div>
+</div>
+
+<!-- MODAL 3: CHECKOUT SUCCESS -->
+<div class="modal-layer" id="modal-success-overlay">
+  <div class="modal-window" style="text-align: center; max-width: 350px;">
+    <!-- Large green success badge -->
+    <div style="width: 54px; height: 54px; background: var(--green); border: var(--border-thin); display: inline-flex; align-items:center; justify-content:center; font-size: 26px; box-shadow: var(--shadow-sm);" class="mb-16">
+      ✓
+    </div>
+    
+    <h2 class="syne" style="font-size:18px; margin-bottom: 6px;">Pesanan Berhasil Disimpan!</h2>
+    <p style="font-size:13px; color: var(--text-muted); margin-bottom: 2px;" id="success-netto-total">Total Belanja: Rp 0</p>
+    <p style="font-size:11px; color: var(--text-muted); opacity: 0.8;" class="mb-24" id="success-trx-id">Trx ID: SKU-2026-000</p>
+
+    <div class="gap-12">
+      <button class="btn btn-sm btn-sec" style="flex:1;" onclick="simulatePrintStrukReceipt()">⎙ Cetak Struk</button>
+      <button class="btn btn-sm btn-y" style="flex:1;" onclick="dismissSuccessAndRestartPOS()">Nota Baru</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Mock Database
+const DEFAULT_PRODUCTS = [
+  { id: 101, name: "Es Teh Manis", category: "Minuman", price: 3000, stock: 4, sold: 247, icon: "🧋", desc: "Segar alami teh melati pilihan." },
+  { id: 102, name: "Kopi Gula Aren", category: "Minuman", price: 8000, stock: 42, sold: 156, icon: "☕", desc: "Espresso robusta mantap." },
+  { id: 103, name: "Nasi Goreng Spesial", category: "Makanan", price: 18000, stock: 28, sold: 189, icon: "🍳", desc: "Bumbu warisan Solo resep asli." },
+  { id: 104, name: "Mie Goreng Jumbo", category: "Makanan", price: 15000, stock: 19, sold: 142, icon: "🍜", desc: "Kenyang porsi mantap malam hari." },
+  { id: 105, name: "Es Jeruk Peras", category: "Minuman", price: 5000, stock: 55, sold: 98, icon: "🍊", desc: "Jeruk keprok murni peras tangan." },
+  { id: 106, name: "Jus Alpukat", category: "Minuman", price: 12000, stock: 3, sold: 48, icon: "🥑", desc: "Lumer creamy coklat susu kental." },
+  { id: 107, name: "Bakso Urat Juara", category: "Makanan", price: 13000, stock: 15, sold: 74, icon: "🥣", desc: "Daging sapi pilihan bertekstur kasar." }
+];
+
+const DEFAULT_TRANSACTIONS = [
+  { id: "TRX-2026-001", time: "14:32", items: "Nasi Goreng Spesial × 2, Es Teh Manis × 2", total: 42000, method: "Tunai", cashier: "Admin", status: "Selesai" },
+  { id: "TRX-2026-002", time: "14:18", items: "Bakso Urat Juara × 1, Kopi Gula Aren × 1", total: 21000, method: "QRIS", cashier: "Kasir 1", status: "Selesai" },
+  { id: "TRX-2026-003", time: "13:55", items: "Mie Goreng Jumbo × 1, Es Jeruk Peras × 2", total: 25000, method: "Tunai", cashier: "Admin", status: "Selesai" },
+  { id: "TRX-2026-004", time: "13:41", items: "Ayam Bakar × 1", total: 22000, method: "Transfer", cashier: "Kasir 1", status: "Selesai" },
+  { id: "TRX-2026-005", time: "13:22", items: "Es Teh Manis × 3, Snack Roti × 2", total: 17000, method: "Tunai", cashier: "Admin", status: "Refund" }
+];
+
+// Local state engines
+let dbProducts = [...DEFAULT_PRODUCTS];
+let dbTransactions = [...DEFAULT_TRANSACTIONS];
+let currentCart = [];
+let currentCheckoutPayMethod = "cash";
+let currentUserSession = { name: "Admin Utama", role: "Owner" };
+
+// === PWA: Local persistence (localStorage) ===
+const STORAGE_KEY_PRODUCTS = "cashpoint_products";
+const STORAGE_KEY_TRANSACTIONS = "cashpoint_transactions";
+const STORAGE_KEY_THEME = "cashpoint_theme";
+const STORAGE_KEY_ACCOUNTS = "cashpoint_accounts";
+
+let dbAccounts = [
+  { username: "admin", password: "admin123", name: "Admin Utama", store: "Toko Berkah Jaya", role: "Owner", letters: "AD" },
+  { username: "kasir", password: "kasir123", name: "Kasir Berkah", store: "Toko Berkah Jaya", role: "Kasir POS", letters: "KS" }
+];
+
+function saveAccountsToStorage() {
+  try { localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(dbAccounts)); } catch (e) {}
+}
+
+function saveProductsToStorage() {
+  try { localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(dbProducts)); } catch (e) {}
+}
+function saveTransactionsToStorage() {
+  try { localStorage.setItem(STORAGE_KEY_TRANSACTIONS, JSON.stringify(dbTransactions)); } catch (e) {}
+}
+function loadDataFromStorage() {
+  try {
+    const p = localStorage.getItem(STORAGE_KEY_PRODUCTS);
+    const t = localStorage.getItem(STORAGE_KEY_TRANSACTIONS);
+    if (p) dbProducts = JSON.parse(p);
+    if (t) dbTransactions = JSON.parse(t);
+    const acc = localStorage.getItem(STORAGE_KEY_ACCOUNTS);
+    if (acc) dbAccounts = JSON.parse(acc);
+    const theme = localStorage.getItem(STORAGE_KEY_THEME);
+    if (theme === "light") {
+      document.body.classList.add("light-mode");
+      const sw = document.getElementById("toggle-dark-mode");
+      if (sw) sw.classList.remove("on");
+    }
+  } catch (e) {}
+}
+loadDataFromStorage();
+
+// Formatting rupiah
+function formatCurrency(num) {
+  return "Rp " + num.toLocaleString("id-ID");
+}
+
+// 1. LOGIN PROCEDURES
+function attemptLogin() {
+  const user = document.getElementById("login-user").value.trim();
+  const pass = document.getElementById("login-pwd").value;
+
+  const found = dbAccounts.find(a => a.username === user && a.password === pass);
+
+  if (found) {
+    currentUserSession = { name: found.name, role: found.role, letters: found.letters, store: found.store };
+
+    // UI Update
+    document.getElementById("avatar-display").textContent = currentUserSession.letters;
+    document.getElementById("avatar-display-settings").textContent = currentUserSession.letters;
+    document.getElementById("user-display-name").textContent = currentUserSession.name;
+    document.getElementById("user-display-role").textContent = currentUserSession.role;
+
+    document.getElementById("login-error-alert").style.display = "none";
+    document.getElementById("page-login").classList.remove("active");
+    document.getElementById("page-shell").classList.add("active");
+
+    // Seed initial calculations
+    recomputeMerchantMetrics();
+    renderCatalogGrid();
+    renderConfigProductsTable();
+    renderReportsTransactionsTable();
+  } else {
+    document.getElementById("login-error-msg").textContent = "Username/Password tidak sesuai!";
+    document.getElementById("login-error-alert").style.display = "flex";
+  }
+}
+
+function attemptSignup() {
+  const name = document.getElementById("signup-name").value.trim();
+  const store = document.getElementById("signup-store").value.trim();
+  const user = document.getElementById("signup-user").value.trim();
+  const pass = document.getElementById("signup-pwd").value;
+
+  document.getElementById("login-error-alert").style.display = "none";
+
+  if (!name || !store || !user || !pass) {
+    document.getElementById("login-error-msg").textContent = "Semua kolom wajib diisi!";
+    document.getElementById("login-error-alert").style.display = "flex";
+    return;
+  }
+
+  if (dbAccounts.some(a => a.username === user)) {
+    document.getElementById("login-error-msg").textContent = "Username sudah digunakan, pilih yang lain!";
+    document.getElementById("login-error-alert").style.display = "flex";
+    return;
+  }
+
+  const letters = name.trim().split(/\s+/).map(w => w[0]).join("").substring(0, 2).toUpperCase();
+  dbAccounts.push({ username: user, password: pass, name: name, store: store, role: "Owner", letters: letters || "US" });
+  saveAccountsToStorage();
+
+  // Clear form, switch to login tab with success message
+  document.getElementById("signup-name").value = "";
+  document.getElementById("signup-store").value = "";
+  document.getElementById("signup-user").value = "";
+  document.getElementById("signup-pwd").value = "";
+
+  switchAuthTab("login");
+  document.getElementById("signup-success-alert").style.display = "flex";
+  document.getElementById("login-user").value = user;
+}
+
+function switchAuthTab(tab) {
+  document.getElementById("login-error-alert").style.display = "none";
+  document.getElementById("signup-success-alert").style.display = "none";
+
+  document.getElementById("auth-tab-login").classList.toggle("active", tab === "login");
+  document.getElementById("auth-tab-signup").classList.toggle("active", tab === "signup");
+  document.getElementById("auth-panel-login").classList.toggle("active", tab === "login");
+  document.getElementById("auth-panel-signup").classList.toggle("active", tab === "signup");
+}
+
+function logoutSystem() {
+  currentCart = [];
+  updateCartRenderer();
+  document.getElementById("page-shell").classList.remove("active");
+  document.getElementById("page-login").classList.add("active");
+}
+
+// 2. TAB NAVIGATIONS
+function switchToTab(tabId) {
+  // Clear active classes
+  document.querySelectorAll(".tab-view-panel").forEach(p => p.style.display = "none");
+  document.querySelectorAll(".bnav-item").forEach(item => item.classList.remove("active"));
+  
+  // Activate target
+  const targetPanel = document.getElementById("tab-" + tabId);
+  if (targetPanel) {
+    if (tabId === "transaction") {
+      targetPanel.style.display = "flex"; // POS wrapper row layout
+    } else {
+      targetPanel.style.display = "block";
+    }
+  }
+  
+  const targetNav = document.getElementById("nav-" + tabId);
+  if (targetNav) targetNav.classList.add("active");
+  
+  // Headline Title modification
+  const titlesMapping = {
+    "dashboard": "Dashboard",
+    "transaction": "Kasir (POS)",
+    "products": "Data Produk",
+    "promo": "Promo AIDA",
+    "reports": "Laporan Cuan",
+    "settings": "Pengaturan"
+  };
+  document.getElementById("tab-title-text").textContent = titlesMapping[tabId] || "CashPoint";
+
+  // Scroll content to top
+  const content = document.querySelector(".app-content");
+  if (content) content.scrollTop = 0;
+}
+
+// 3. CATALOG GRID & SEARCH FILTERS
+function renderCatalogGrid() {
+  const container = document.getElementById("catalog-products-container");
+  if (!container) return;
+  container.innerHTML = "";
+  
+  const searchQ = document.getElementById("pos-search-box").value.toLowerCase();
+  const catFilter = document.getElementById("pos-category-filter").value;
+  
+  dbProducts.forEach(item => {
+    // search filter check
+    const matchesSearch = item.name.toLowerCase().includes(searchQ);
+    const matchesCategory = (catFilter === "all" || item.category === catFilter);
+    
+    if (matchesSearch && matchesCategory) {
+      const isLaris = item.sold >= 150;
+      const isLowStock = item.stock <= 5;
+      
+      const card = document.createElement("div");
+      card.className = "item-tile";
+      card.onclick = () => {
+        addItemToPOSCart(item.id);
+      };
+      
+      card.innerHTML = `
+        <div class="item-img-placeholder">
+          ${item.icon}
+          ${isLaris ? `<div style="position: absolute; top:8px; left:8px;"><span class="badge badge-y">BEST</span></div>` : ""}
+          ${isLowStock ? `<div style="position: absolute; top:8px; right:8px;"><span class="badge badge-p">LOW</span></div>` : ""}
+        </div>
+        <div class="item-details-box">
+          <span class="item-cat">${item.category}</span>
+          <div class="item-title-name">${item.name}</div>
+          <div class="item-price-val">${formatCurrency(item.price)}</div>
+        </div>
+      `;
+      container.appendChild(card);
+    }
+  });
+}
+
+function filterPosProducts() {
+  renderCatalogGrid();
+}
+
+// 4. POS SHOPPING CART LOGIC
+function addItemToPOSCart(productId) {
+  const product = dbProducts.find(p => p.id === productId);
+  if (!product) return;
+  
+  // Sound confirmation simulation
+  if (document.getElementById("toggle-beep-sound").classList.contains("on")) {
+    try {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.frequency.value = 800; // Beep pitch
+      gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.1);
+    } catch(e) {}
+  }
+
+  const existing = currentCart.find(item => item.product.id === productId);
+  if (existing) {
+    if (existing.quantity < product.stock) {
+      existing.quantity++;
+    } else {
+      alert("Sisa stok luring produk ini tidak lagi mencukupi!");
+    }
+  } else {
+    currentCart.push({ product: product, quantity: 1 });
+  }
+  
+  updateCartRenderer();
+}
+
+function addSingleProductToCartDirectly(name, price) {
+  // Find match
+  const match = dbProducts.find(p => p.name === name);
+  if (match) {
+    addItemToPOSCart(match.id);
+  } else {
+    alert("Produk tidak terdaftar!");
+  }
+}
+
+function addPromoBundleToCartDirectly(bundleName, bundlePrice, itemsList) {
+  // Adds individual items in bundling format or simulated bundle
+  itemsList.forEach(item => {
+    const pMatch = dbProducts.find(p => p.name === item.name);
+    if (pMatch) {
+      const existing = currentCart.find(cartIt => cartIt.product.id === pMatch.id);
+      if (existing) {
+        existing.quantity++;
+      } else {
+        currentCart.push({ product: pMatch, quantity: 1 });
+      }
+    }
+  });
+  
+  // Override price sum slightly as a discount on checkout
+  document.getElementById("cart-discount-percent-input").value = 15; // Set discount automatically to simulate bundling
+  updateCartRenderer();
+  switchToTab("transaction");
+}
+
+function updateCartQtyDelta(productId, delta) {
+  const item = currentCart.find(it => it.product.id === productId);
+  if (!item) return;
+  
+  item.quantity += delta;
+  if (item.quantity <= 0) {
+    currentCart = currentCart.filter(it => it.product.id !== productId);
+  } else {
+    // stock cap verification
+    if (item.quantity > item.product.stock) {
+      alert("Stok di gudang tidak mencukupi!");
+      item.quantity = item.product.stock;
+    }
+  }
+  updateCartRenderer();
+}
+
+function deleteCartItemBlock(productId) {
+  currentCart = currentCart.filter(it => it.product.id !== productId);
+  updateCartRenderer();
+}
+
+function updateCartRenderer() {
+  const itemsWrapper = document.getElementById("cart-items-list-wrapper");
+  const emptyPlaceholder = document.getElementById("cart-empty-state");
+  if (!itemsWrapper) return;
+  
+  // Clear any existing list elements except empty placeholder
+  itemsWrapper.querySelectorAll(".cart-item-block").forEach(el => el.remove());
+  
+  if (currentCart.length === 0) {
+    emptyPlaceholder.style.display = "block";
+    document.getElementById("checkout-pos-main-btn").disabled = true;
+  } else {
+    emptyPlaceholder.style.display = "none";
+    document.getElementById("checkout-pos-main-btn").disabled = false;
+    
+    currentCart.forEach(item => {
+      const itemRow = document.createElement("div");
+      itemRow.className = "cart-item-block";
+      itemRow.innerHTML = `
+        <div class="cart-item-avatar">${item.product.icon}</div>
+        <div style="flex: 1; min-width: 0;">
+          <div style="font-weight:700; font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.product.name}</div>
+          <div style="font-size:10px; color:var(--text-muted);">${item.product.category}</div>
+        </div>
+        <div class="cart-qty-ctrl">
+          <button class="cart-qty-btn" onclick="updateCartQtyDelta(${item.product.id}, -1)">−</button>
+          <div class="cart-qty-val">${item.quantity}</div>
+          <button class="cart-qty-btn" onclick="updateCartQtyDelta(${item.product.id}, 1)">+</button>
+        </div>
+        <div class="cart-item-price">${formatCurrency(item.product.price * item.quantity)}</div>
+        <div class="cart-del-btn" onclick="deleteCartItemBlock(${item.product.id})">✕</div>
+      `;
+      itemsWrapper.appendChild(itemRow);
+    });
+  }
+  recomputeCartTotals();
+}
+
+function recomputeCartTotals() {
+  const subtotal = currentCart.reduce((acc, current) => acc + (current.product.price * current.quantity), 0);
+  const discountInput = parseInt(document.getElementById("cart-discount-percent-input").value) || 0;
+  
+  // Calculate discount rate Cap
+  const discountPct = Math.min(Math.max(discountInput, 0), 100);
+  const discountVal = Math.round(subtotal * (discountPct / 100));
+  const grandTotal = Math.max(subtotal - discountVal, 0);
+  
+  document.getElementById("cart-items-count-badge").textContent = currentCart.reduce((sum, item) => sum + item.quantity, 0) + " item";
+  document.getElementById("cart-calc-subtotal").textContent = formatCurrency(subtotal);
+  document.getElementById("cart-calc-discount-val").textContent = "- " + formatCurrency(discountVal);
+  document.getElementById("cart-calc-total").textContent = formatCurrency(grandTotal);
+}
+
+function updateCartTotals() {
+  recomputeCartTotals();
+}
+
+// 5. CHECKOUT AND MODAL FLOWS
+function openCheckoutProcessModal() {
+  if (currentCart.length === 0) return;
+  
+  const rawTotalStr = document.getElementById("cart-calc-total").textContent.replace(/[^0-9]/g, "");
+  const totalAmount = parseInt(rawTotalStr) || 0;
+  
+  document.getElementById("checkout-total-billing").textContent = formatCurrency(totalAmount);
+  document.getElementById("cash-tendered-input").value = "";
+  document.getElementById("cash-change-result-box").style.display = "none";
+  
+  switchCheckoutPayMethod("cash"); // defaults to cash
+  openModalLayer("modal-checkout-confirm");
+}
+
+function switchCheckoutPayMethod(methodType) {
+  currentCheckoutPayMethod = methodType;
+  
+  // UI highlight updates
+  document.querySelectorAll(".pay-choice-btn").forEach(btn => btn.classList.remove("active"));
+  
+  const cashWrap = document.getElementById("cash-payment-input-container");
+  const changeBox = document.getElementById("cash-change-result-box");
+  
+  if (methodType === "cash") {
+    document.getElementById("pay-opt-cash").classList.add("active");
+    cashWrap.style.display = "block";
+  } else if (methodType === "qris") {
+    document.getElementById("pay-opt-qris").classList.add("active");
+    cashWrap.style.display = "none";
+    changeBox.style.display = "none";
+  } else {
+    document.getElementById("pay-opt-transfer").classList.add("active");
+    cashWrap.style.display = "none";
+    changeBox.style.display = "none";
+  }
+}
+
+function calculateCheckoutCashChange() {
+  const rawTotalStr = document.getElementById("checkout-total-billing").textContent.replace(/[^0-9]/g, "");
+  const totalToPay = parseInt(rawTotalStr) || 0;
+  
+  const cashTendered = parseInt(document.getElementById("cash-tendered-input").value) || 0;
+  const changeResultBox = document.getElementById("cash-change-result-box");
+  const changeDisplayVal = document.getElementById("cash-change-display-val");
+  
+  if (cashTendered > 0) {
+    changeResultBox.style.display = "block";
+    const change = cashTendered - totalToPay;
+    
+    if (change >= 0) {
+      changeDisplayVal.textContent = formatCurrency(change);
+      changeDisplayVal.className = "text-success";
+      changeResultBox.style.borderColor = "var(--green)";
+    } else {
+      changeDisplayVal.textContent = "Nominal Kurang (" + formatCurrency(Math.abs(change)) + ")";
+      changeDisplayVal.className = "text-danger";
+      changeResultBox.style.borderColor = "var(--pink)";
+    }
+  } else {
+    changeResultBox.style.display = "none";
+  }
+}
+
+function finalizeCheckoutTransaction() {
+  const rawTotalStr = document.getElementById("checkout-total-billing").textContent.replace(/[^0-9]/g, "");
+  const totalToPay = parseInt(rawTotalStr) || 0;
+  
+  if (currentCheckoutPayMethod === "cash") {
+    const cashTendered = parseInt(document.getElementById("cash-tendered-input").value) || 0;
+    if (cashTendered < totalToPay) {
+      alert("Pembayaran uang cash masih kurang!");
+      return;
+    }
+  }
+  
+  // Real-time local stock subtraction & sold metric increase
+  currentCart.forEach(cartItem => {
+    const matchedIdx = dbProducts.findIndex(p => p.id === cartItem.product.id);
+    if (matchedIdx !== -1) {
+      dbProducts[matchedIdx].stock = Math.max(dbProducts[matchedIdx].stock - cartItem.quantity, 0);
+      dbProducts[matchedIdx].sold += cartItem.quantity;
+    }
+  });
+  
+  // Log into transactions list
+  const receiptId = "TRX-2026-" + String(dbTransactions.length + 1).padStart(3, "0");
+  const timeStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute:"2-digit" });
+  const orderItemsSummary = currentCart.map(it => it.product.name + " × " + it.quantity).join(", ");
+  
+  const newReceiptObj = {
+    id: receiptId,
+    time: timeStr,
+    items: orderItemsSummary,
+    total: totalToPay,
+    method: currentCheckoutPayMethod.toUpperCase(),
+    cashier: currentUserSession.name,
+    status: "Selesai"
+  };
+  
+  dbTransactions.unshift(newReceiptObj); // Prepend to history
+  saveTransactionsToStorage();
+  
+  // Update Success display elements
+  document.getElementById("success-netto-total").textContent = "Total Belanja: " + formatCurrency(totalToPay);
+  document.getElementById("success-trx-id").textContent = "Trx ID: " + receiptId;
+  
+  // Close cashier checkout overlay
+  closeModalLayer("modal-checkout-confirm");
+  
+  // Open success transaction modal
+  openModalLayer("modal-success-overlay");
+  
+  // Sync all charts, tables and configurations
+  recomputeMerchantMetrics();
+  renderCatalogGrid();
+  renderConfigProductsTable();
+  renderReportsTransactionsTable();
+}
+
+function dismissSuccessAndRestartPOS() {
+  closeModalLayer("modal-success-overlay");
+  // Reset cart luring
+  currentCart = [];
+  document.getElementById("cart-discount-percent-input").value = "0";
+  updateCartRenderer();
+}
+
+function simulatePrintStrukReceipt() {
+  alert("Simulasi cetak struk kertas UMKM berhasil dikirim k-printer bluetooth thermal!");
+  dismissSuccessAndRestartPOS();
+}
+
+// 6. PRODUCTS INVENTORY MANAGEMENT
+function renderConfigProductsTable() {
+  const tableBody = document.getElementById("sku-table-body-target");
+  if (!tableBody) return;
+  tableBody.innerHTML = "";
+  
+  const searchTxt = document.getElementById("sku-search-input").value.toLowerCase();
+  const selectCat = document.getElementById("sku-category-select-filter").value;
+  
+  dbProducts.forEach(item => {
+    const matchesSearch = item.name.toLowerCase().includes(searchTxt);
+    const matchesCategory = (selectCat === "all" || item.category === selectCat);
+    
+    if (matchesSearch && matchesCategory) {
+      const isCritical = item.stock <= 5;
+      const statusStr = isCritical ? "KRITIS" : "NORMAL";
+      const badgeStyle = isCritical ? "badge-o" : "badge-g";
+      
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="width: 36px; height: 36px; background:var(--dark-card); border:var(--border-thin); display: flex; align-items: center; justify-content: center; font-size:16px;">${item.icon}</div>
+            <div>
+              <div style="font-weight:700;">${item.name}</div>
+              <div style="font-size:11px; color: var(--text-muted)">SKU-${item.id}</div>
+            </div>
+          </div>
+        </td>
+        <td><span class="badge ${item.category === 'Minuman' ? 'badge-b' : 'badge-o'}">${item.category}</span></td>
+        <td style="font-family:'Syne'; font-weight:800; color:var(--yellow);">${formatCurrency(item.price)}</td>
+        <td style="font-weight: 700; color: ${isCritical ? 'var(--pink)' : 'var(--text)'};">${item.stock} Pcs</td>
+        <td style="font-weight: 700;">${item.sold} Pcs</td>
+        <td><span class="badge ${badgeStyle}">${statusStr}</span></td>
+        <td>
+          <div class="gap-8">
+            <button class="btn btn-sec btn-sm" onclick="editSingleProductStockPrompt(${item.id})">STOK</button>
+            <button class="btn btn-p btn-sm" onclick="deleteSingleProductFromKatalog(${item.id})">HAPUS</button>
+          </div>
+        </td>
+      `;
+      tableBody.appendChild(tr);
+    }
+  });
+}
+
+function editSingleProductStockPrompt(productId) {
+  const match = dbProducts.find(p => p.id === productId);
+  if (!match) return;
+  
+  const newStock = prompt("Masukkan jumlah stok baru luring untuk " + match.name + ":", match.stock);
+  if (newStock !== null) {
+    const stockVal = parseInt(newStock);
+    if (!isNaN(stockVal) && stockVal >= 0) {
+      match.stock = stockVal;
+      renderConfigProductsTable();
+      recomputeMerchantMetrics();
+    } else {
+      alert("Input stock tidak valid!");
+    }
+  }
+}
+
+function deleteSingleProductFromKatalog(productId) {
+  if (confirm("Apakah anda yakin ingin menghapus produk SKU ini dari sistem luring?")) {
+    dbProducts = dbProducts.filter(p => p.id !== productId);
+    saveProductsToStorage();
+    renderConfigProductsTable();
+    renderCatalogGrid();
+    recomputeMerchantMetrics();
+  }
+}
+
+function openAddProductModalDirect() {
+  openModalLayer("modal-product-add");
+}
+
+function submitNewProductForm() {
+  const name = document.getElementById("add-prod-name").value;
+  const category = document.getElementById("add-prod-category").value;
+  const price = parseInt(document.getElementById("add-prod-price").value) || 0;
+  const stock = parseInt(document.getElementById("add-prod-stock").value) || 0;
+  const desc = document.getElementById("add-prod-desc").value || "Kualitas istimewa.";
+  
+  if (!name || price <= 0 || stock <= 0) {
+    alert("Mohon isi seluruh field form produk dengan nominal valid!");
+    return;
+  }
+  
+  const iconsMapping = { "Minuman": "🧋", "Makanan": "🍳", "Snack": "🍿" };
+  const customIcon = iconsMapping[category] || "📦";
+  
+  const newObj = {
+    id: dbProducts.length + 101,
+    name: name,
+    category: category,
+    price: price,
+    stock: stock,
+    sold: 0,
+    icon: customIcon,
+    desc: desc
+  };
+  
+  dbProducts.push(newObj);
+  saveProductsToStorage();
+  
+  // Clear modal values
+  document.getElementById("add-prod-name").value = "";
+  document.getElementById("add-prod-price").value = "";
+  document.getElementById("add-prod-stock").value = "";
+  document.getElementById("add-prod-desc").value = "";
+  
+  closeModalLayer("modal-product-add");
+  
+  // Refresh views
+  renderCatalogGrid();
+  renderConfigProductsTable();
+  recomputeMerchantMetrics();
+}
+
+// 7. REPORTS HISTORY LOGS
+function renderReportsTransactionsTable() {
+  const body = document.getElementById("report-transactions-table-body");
+  if (!body) return;
+  body.innerHTML = "";
+  
+  const searchQ = document.getElementById("report-search-notes").value.toLowerCase();
+  
+  dbTransactions.forEach(trx => {
+    const matchesSearch = trx.id.toLowerCase().includes(searchQ) || trx.items.toLowerCase().includes(searchQ);
+    
+    if (matchesSearch) {
+      const isCompleted = trx.status === "Selesai";
+      
+      const card = document.createElement("div");
+      card.className = "trx-card";
+      card.innerHTML = `
+        <div class="trx-card-top">
+          <span class="trx-card-id">${trx.id}</span>
+          <span class="trx-card-total">${formatCurrency(trx.total)}</span>
+        </div>
+        <div style="font-size:11.5px; font-weight:500; margin-bottom:6px;">${trx.items}</div>
+        <div class="trx-card-meta">
+          <span>${trx.time} · ${trx.cashier}</span>
+          <span style="display:flex; align-items:center; gap:8px;">
+            <span class="badge ${trx.method === 'TUNAI' ? 'badge-g' : 'badge-b'}" style="font-size:8px; padding:2px 5px;">${trx.method}</span>
+            <span style="display:inline-flex; align-items:center; gap:4px;"><span style="width:6px; height:6px; border-radius:50%; background:${isCompleted ? 'var(--green)' : 'var(--pink)'};"></span>${trx.status}</span>
+          </span>
+        </div>
+      `;
+      body.appendChild(card);
+    }
+  });
+}
+
+function setActiveReportTab(el) {
+  el.closest(".sub-tabs-bar").querySelectorAll(".sub-tab-item").forEach(item => item.classList.remove("active"));
+  el.classList.add("active");
+  alert("Laba diringkas berdasarkan filter temporal!");
+}
+
+// 8. METRIC SYNCHRONIZERS
+function recomputeMerchantMetrics() {
+  // Volume and counts compute
+  const totalSalesVal = dbTransactions.filter(t => t.status === "Selesai").reduce((sum, current) => sum + current.total, 0);
+  const totalTrxCount = dbTransactions.filter(t => t.status === "Selesai").length;
+  const averageTicket = totalTrxCount > 0 ? Math.round(totalSalesVal / totalTrxCount) : 0;
+  
+  // Elements binding
+  document.getElementById("total_sales_display").textContent = formatCurrency(totalSalesVal);
+  document.getElementById("dash-sales-total").textContent = formatCurrency(totalSalesVal);
+  document.getElementById("report-total-revenue").textContent = formatCurrency(totalSalesVal);
+  
+  document.getElementById("total_transactions_display").textContent = totalTrxCount + " Nota";
+  document.getElementById("dash-trx-count").textContent = totalTrxCount + " Nota";
+  document.getElementById("report-total-trx-count").textContent = totalTrxCount + " Nota";
+  
+  document.getElementById("report-average-ticket").textContent = formatCurrency(averageTicket);
+  
+  // Total SKU
+  document.getElementById("total_sku_display").textContent = dbProducts.length + " SKUs";
+  
+  // BEP computation trigger
+  runRoiCalculation();
+}
+
+function runRoiCalculation() {
+  const chosenPrice = parseInt(document.getElementById("calc-product-select").value) || 0;
+  const discountPct = parseInt(document.getElementById("calc-discount-pct").value) || 0;
+  const marketingCost = parseInt(document.getElementById("calc-marketing-cost").value) || 0;
+  const salesTargetNum = parseInt(document.getElementById("calc-sales-target").value) || 0;
+  
+  // Dummy COGS mapping based on price
+  let cogs = 1000;
+  if (chosenPrice === 18000) cogs = 8000;
+  if (chosenPrice === 8000) cogs = 3000;
+  
+  const discountAmount = Math.round(chosenPrice * (discountPct / 100));
+  const finalPrice = chosenPrice - discountAmount;
+  const unitProfitVal = finalPrice - cogs;
+  
+  // Profit calculation target BEP
+  const breakEvenVolume = unitProfitVal > 0 ? Math.ceil(marketingCost / unitProfitVal) : 0;
+  const cleanTargetReturn = (unitProfitVal * salesTargetNum) - marketingCost;
+  
+  document.getElementById("roi-disc-price").textContent = formatCurrency(finalPrice);
+  document.getElementById("roi-unit-profit").textContent = formatCurrency(unitProfitVal);
+  document.getElementById("roi-bep-volume").textContent = breakEvenVolume + " Pcs";
+  document.getElementById("roi-net-return").textContent = formatCurrency(cleanTargetReturn);
+}
+
+// 9. PROMO MARKETING HELPER SUBTABS
+function handlePromoSubTabs(tabFlag) {
+  document.getElementById("p-sub-tab-camp").classList.remove("active");
+  document.getElementById("p-sub-tab-calc").classList.remove("active");
+  
+  document.getElementById("promo-view-camp").style.display = "none";
+  document.getElementById("promo-view-calc").style.display = "none";
+  
+  if (tabFlag === "camp") {
+    document.getElementById("p-sub-tab-camp").classList.add("active");
+    document.getElementById("promo-view-camp").style.display = "block";
+  } else {
+    document.getElementById("p-sub-tab-calc").classList.add("active");
+    document.getElementById("promo-view-calc").style.display = "block";
+    runRoiCalculation();
+  }
+}
+
+function switchPromoSubTab(flag) {
+  handlePromoSubTabs(flag);
+}
+
+// 10. SYSTEM SETTINGS CONTROL
+function saveMerchantSettings() {
+  const newName = document.getElementById("setting-shop-name").value;
+  const newPhone = document.getElementById("setting-shop-phone").value;
+  const newAddr = document.getElementById("setting-shop-address").value;
+  
+  if (newName) {
+    document.getElementById("shop-merchant-stamp").textContent = "Amankan Luring · " + newName;
+    alert("Profil outlet berhasil disinkronisasi di database IndexedDB luring!");
+  } else {
+    alert("Nama toko tidak boleh kosong!");
+  }
+}
+
+function toggleSwitchPref(elId) {
+  const switchBtn = document.getElementById(elId);
+  if (!switchBtn) return;
+  
+  switchBtn.classList.toggle("on");
+  
+  if (elId === "toggle-dark-mode") {
+    const isDark = switchBtn.classList.contains("on");
+    if (isDark) {
+      document.body.classList.remove("light-mode");
+      try { localStorage.setItem(STORAGE_KEY_THEME, "dark"); } catch (e) {}
+    } else {
+      document.body.classList.add("light-mode");
+      try { localStorage.setItem(STORAGE_KEY_THEME, "light"); } catch (e) {}
+    }
+  }
+}
+
+function triggerResetDatabase() {
+  if (confirm("Apakah anda yakin ingin mengosongkan riwayat kasir & database produk?")) {
+    dbProducts = [...DEFAULT_PRODUCTS];
+    dbTransactions = [...DEFAULT_TRANSACTIONS];
+    currentCart = [];
+    saveProductsToStorage();
+    saveTransactionsToStorage();
+    document.getElementById("cart-discount-percent-input").value = "0";
+    
+    updateCartRenderer();
+    recomputeMerchantMetrics();
+    renderCatalogGrid();
+    renderConfigProductsTable();
+    renderReportsTransactionsTable();
+    
+    alert("Database luring UMKM disetel kembali ke pengaturan pabrik luring!");
+  }
+}
+
+// Counting down timer simulation
+let countingTimeDuration = (2 * 3600 + 34 * 60 + 17) * 1000;
+let endTimeStamp = Date.now() + countingTimeDuration;
+
+setInterval(() => {
+  const sRemaining = Math.max(0, Math.round((endTimeStamp - Date.now()) / 1000));
+  
+  const h = Math.floor(sRemaining / 3600);
+  const m = Math.floor((sRemaining % 3600) / 60);
+  const s = sRemaining % 60;
+  
+  const hrEl = document.getElementById("promo-hours");
+  const mnEl = document.getElementById("promo-minutes");
+  const scEl = document.getElementById("promo-seconds");
+  
+  if (hrEl) hrEl.textContent = String(h).padStart(2,'0');
+  if (mnEl) mnEl.textContent = String(m).padStart(2,'0');
+  if (scEl) scEl.textContent = String(s).padStart(2,'0');
+}, 1000);
+
+// Helper modals openers
+function openModalLayer(modalId) {
+  document.getElementById(modalId).classList.add("open");
+}
+
+function closeModalLayer(modalId) {
+  document.getElementById(modalId).classList.remove("open");
+}
+
+function openAddProductModalDirect() {
+  openModalLayer("modal-product-add");
+}
+
+// === PWA: Register Service Worker ===
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(() => console.log('SW registered!'))
+      .catch(err => console.error('SW gagal:', err));
+  });
+}
+
+// === Splash screen transition ===
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('page-splash').classList.remove('active');
+    document.getElementById('page-login').classList.add('active');
+  }, 2200);
+});
+</script>
+</body>
+</html>
